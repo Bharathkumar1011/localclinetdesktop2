@@ -1,11 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { Intervention, Lead, Company, Contact, User as UserType } from "@/lib/types";
 
-
-// ✅ Step 1: Define prop types
 interface OutreachCompletionFormProps {
   task: Intervention & {
     lead: Lead & {
@@ -17,14 +15,26 @@ interface OutreachCompletionFormProps {
   onClose: () => void;
 }
 
-
 export default function OutreachCompletionForm({ task, onClose }: OutreachCompletionFormProps) {
-  const [notes, setNotes] = useState("");
+  // 🟢 Pre-fill from saved data
+  const [notes, setNotes] = useState(task.notes || "");
   const [followUpDate, setFollowUpDate] = useState("");
   const [followUpTime, setFollowUpTime] = useState("");
 
+  // 🟢 Show saved status if available, else Completed
+  const [status] = useState((task as any).status || "Completed");
+
+  // 🕓 Initialize follow-up date/time
+  useEffect(() => {
+    if (task.scheduledAt) {
+      const date = new Date(task.scheduledAt);
+      setFollowUpDate(date.toISOString().split("T")[0]);
+      setFollowUpTime(date.toTimeString().slice(0, 5));
+    }
+  }, [task]);
+
+  // 💾 Save handler (placeholder)
   const handleSave = () => {
-    // 🟢 later: call the same mutation as OutreachTracker to create outreach
     console.log("Saving outreach completion", {
       taskId: task.id,
       leadId: task.lead.id,
@@ -32,24 +42,23 @@ export default function OutreachCompletionForm({ task, onClose }: OutreachComple
       notes,
       followUpDate,
       followUpTime,
+      status,
     });
-
-    // after saving
     onClose();
   };
 
   return (
     <div className="space-y-4">
-      {/* Activity Type (frozen) */}
+      {/* Activity Type */}
       <div>
         <label className="block text-sm font-medium mb-1">Activity Type</label>
-        <Input value={task.type} disabled />
+        <Input value={task.type || ""} disabled />
       </div>
 
-      {/* Status (frozen) */}
+      {/* Status (read-only) */}
       <div>
         <label className="block text-sm font-medium mb-1">Status</label>
-        <Input value="Completed" disabled />
+        <Input value={status || ""} disabled />
       </div>
 
       {/* Notes */}
@@ -62,7 +71,7 @@ export default function OutreachCompletionForm({ task, onClose }: OutreachComple
         />
       </div>
 
-      {/* Follow-up Date and Time */}
+      {/* Follow-up Date & Time */}
       <div className="flex gap-4">
         <div className="flex-1">
           <label className="block text-sm font-medium mb-1">Follow-up Date</label>
