@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "http://172.208.68.134:5000/api/:path*" 
+       "destination": "http://localhost:5000/api/:path*"
     },
     {
       "source": "/(.*)",

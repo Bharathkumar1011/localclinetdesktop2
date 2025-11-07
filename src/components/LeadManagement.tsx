@@ -694,7 +694,7 @@ useEffect(() => {
     // ✅ Move to Mandates mutation — instant update (no refresh needed)
     const moveToMandatesMutation = useMutation({
       mutationFn: async (leadId: number) => {
-        return apiRequest("PATCH", `/api/leads/${leadId}/stage`, { stage: "mandates" });
+        return apiRequest("PATCH", `/leads/${leadId}/stage`, { stage: "mandates" });
       },
 
       onMutate: async (leadId: number) => {

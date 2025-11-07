@@ -31,6 +31,8 @@ interface ActivityLog {
   userLastName: string;
   userEmail: string;
   timestamp: string;
+  createdAt?: string;   // add this
+  updatedAt?: string;   // optional but often present in APIs
   companyName?: string;
   leadId?: string;
 }
@@ -82,10 +84,48 @@ export default function AuditLogPage() {
     action: filters.action === "all" ? "" : filters.action,
   };
 
-  const { data: auditLogsResponse, isLoading } = useQuery({
-    queryKey: ['/api/activity-logs', apiFilters],
+  // const { data: auditLogsResponse, isLoading } = useQuery({
+  //   queryKey: ['/activity-log', apiFilters],
+  //   enabled: true
+  // });
+
+    const { data: auditLogsResponse, isLoading } = useQuery({
+    queryKey: ['/activity-log', apiFilters],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+
+      if (apiFilters.search) params.append('search', apiFilters.search);
+      if (apiFilters.user) params.append('user', apiFilters.user);
+      if (apiFilters.company) params.append('company', apiFilters.company);
+      if (apiFilters.action) params.append('action', apiFilters.action);
+      if (apiFilters.startDate) params.append('startDate', apiFilters.startDate.toISOString());
+      if (apiFilters.endDate) params.append('endDate', apiFilters.endDate.toISOString());
+      params.append('page', apiFilters.page.toString());
+      params.append('limit', apiFilters.limit.toString());
+
+      const res = await fetch(`/api/activity-logs?${params.toString()}`, {
+        credentials: "include"
+      });
+
+      if (!res.ok) throw new Error(`Failed to fetch audit logs: ${res.status}`);
+      const json = await res.json();
+
+    // ✅ Your backend returns { data: [...] } or plain array — normalize both cases
+    if (Array.isArray(json)) {
+      return { data: json, total: json.length };
+    }
+
+    if (Array.isArray(json.data)) {
+      return { data: json.data, total: json.total ?? json.data.length };
+    }
+
+    // fallback for edge cases
+    return { data: [], total: 0 };
+    },
     enabled: true
   });
+// 🧠 Add this right here (below useQuery)
+console.log('🧠 auditLogsResponse:', auditLogsResponse);
 
   const { data: usersResponse } = useQuery({
     queryKey: ['/users'],
@@ -93,11 +133,14 @@ export default function AuditLogPage() {
   });
 
   const { data: companiesResponse } = useQuery({
-    queryKey: ['/api/companies'],
+    queryKey: ['/companies'],
     enabled: true
   });
 
-  const auditLogs = auditLogsResponse as { data?: ActivityLog[], total?: number } | undefined;
+  // const auditLogs = auditLogsResponse as { data?: ActivityLog[], total?: number } | undefined;
+  const auditLogs = auditLogsResponse ?? { data: [], total: 0 };
+  console.log("✅ Final normalized logs object:", auditLogs);
+  
   const users = usersResponse as { data?: any[] } | undefined;
   const companies = companiesResponse as { data?: any[] } | undefined;
 
@@ -336,7 +379,9 @@ export default function AuditLogPage() {
                             {formatActionName(log.action)}
                           </Badge>
                           <span className="text-sm text-muted-foreground">
-                            {format(new Date(log.timestamp), "PPp")}
+                            {/* {format(new Date(log.timestamp), "PPp")} */}
+                            {format(new Date(log.createdAt ?? log.timestamp), "PPp")}
+
                           </span>
                         </div>
                         

@@ -44,7 +44,11 @@ export function ActivityLog({ leadId, companyId, limit = 50, className }: Activi
       if (companyId) params.set('companyId', companyId.toString());
       if (limit) params.set('limit', limit.toString());
       
-      return fetch(`/api/activity-log?${params}`).then(res => res.json());
+      // return fetch(`/api/activity-log?${params}`).then(res => res.json());
+      return fetch(`/api/activity-log?${params.toString()}`, {
+  credentials: "include",
+}).then(res => res.json());
+
     },
   });
 

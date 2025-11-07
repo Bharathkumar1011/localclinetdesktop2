@@ -16,6 +16,19 @@ export default defineConfig({
       '@': path.resolve(__dirname, 'src'),
     },
   },
+    server: {
+    port: 5173,
+    proxy: {
+      '/api': {
+        // 👇 if backend runs on same machine as frontend dev
+        target: 'http://localhost:5000',
+        // or if you’re testing from another device:
+        // target: 'http://172.208.68.134:5000',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
   // server: {
   //   port: 5173,
   //   proxy: {

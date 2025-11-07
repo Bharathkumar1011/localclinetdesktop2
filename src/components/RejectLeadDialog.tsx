@@ -38,7 +38,7 @@ export function RejectLeadDialog({
 
   // Mutation to reject the lead
   const rejectLeadMutation = useMutation({
-    mutationFn: () => apiRequest('PATCH', `/api/leads/${leadId}/reject`, {
+    mutationFn: () => apiRequest('PATCH', `/leads/${leadId}/reject`, {
       rejectionReason: rejectionReason.trim(),
     }),
     onSuccess: async () => {
