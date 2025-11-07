@@ -72,7 +72,19 @@ function App() {
       return res.json();
     }
   });
+
+    // ✅ Add this line below:
+  const USE_MOCK_AUTH = import.meta.env.VITE_USE_MOCK_AUTH === 'true';
   
+    if (USE_MOCK_AUTH && !authStatus?.authenticated) {
+      return (
+        <TooltipProvider>
+          <MockLoginSelector />
+          <Toaster />
+        </TooltipProvider>
+      );
+    }
+
   // Custom sidebar width for investment banking CRM
   const style = {
     "--sidebar-width": "20rem",
@@ -94,15 +106,25 @@ function App() {
     );
   }
 
-  // Show mock login if not authenticated (for dev mode)
-  if (!authStatus?.authenticated && !isAuthenticated) {
-    return (
-      <TooltipProvider>
-        <MockLoginSelector />
-        <Toaster />
-      </TooltipProvider>
-    );
-  }
+  // // Show mock login if not authenticated (for dev mode)
+  // if (!authStatus?.authenticated && !isAuthenticated) {
+  //   return (
+  //     <TooltipProvider>
+  //       <MockLoginSelector />
+  //       <Toaster />
+  //     </TooltipProvider>
+  //   );
+  // }
+   
+     // ✅ Only show mock login when USE_MOCK_AUTH is true
+    if (USE_MOCK_AUTH && !authStatus?.authenticated && !isAuthenticated) {
+      return (
+        <TooltipProvider>
+          <MockLoginSelector />
+          <Toaster />
+        </TooltipProvider>
+      );
+    }
 
   // Show landing page if not authenticated (for production)
   if (!isAuthenticated) {

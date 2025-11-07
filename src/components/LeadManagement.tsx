@@ -160,16 +160,61 @@ useEffect(() => {
     mutationFn: async (csvData: string) => {
       return apiRequest('POST', '/companies/csv-upload', { csvData });
     },
-    onSuccess: (data: any) => {
-      // Invalidate the correct query key based on stage
-      queryClient.invalidateQueries({ queryKey: ['leads', stage === 'universe' ? 'all' : 'stage', stage] });
-      setCsvUploadResults(data.results);
-      toast({
-        title: "CSV Upload Complete",
-        description: data.message || 'CSV processed successfully',
-      });
-      setCsvFile(null);
-    },
+    // onSuccess: (data: any) => {
+    //   // Invalidate the correct query key based on stage
+    //   queryClient.invalidateQueries({ queryKey: ['leads', stage === 'universe' ? 'all' : 'stage', stage] });
+    //   setCsvUploadResults(data.results);
+    //   toast({
+    //     title: "CSV Upload Complete",
+    //     description: data.message || 'CSV processed successfully',
+    //   });
+    //   setCsvFile(null);
+    // },
+      onSuccess: async (data: any) => {
+        try {
+          const results = data.results || {};
+          setCsvUploadResults(results);
+
+          // ✅ Step 2: Notify that companies were created
+          toast({
+            title: "Companies Uploaded",
+            description: `${results.successfulCompanies || 0} companies created successfully.`,
+          });
+
+          // ✅ Step 3: If the backend returned createdCompanyIds, create leads for them
+          if (results.createdCompanyIds && results.createdCompanyIds.length > 0) {
+            const leadResponse = await apiRequest('POST', '/leads/bulk-create', {
+              companyIds: results.createdCompanyIds,
+              ownerId: currentUser.id, // Make sure currentUser is defined in your component
+            });
+
+            // Parse the response (apiRequest likely returns Response, so get JSON)
+            const leadData = await leadResponse.json();
+
+            toast({
+              title: "Leads Created",
+              description: `${leadData.total || 0} new leads created successfully.`,
+            });
+          }
+
+          // ✅ Step 4: Refresh the leads list in the UI
+          queryClient.invalidateQueries({
+            queryKey: ['leads', 'stage', stage],
+          });
+          queryClient.invalidateQueries({
+            queryKey: ['/dashboard/metrics'],
+          });
+
+          setCsvFile(null);
+        } catch (err: any) {
+          console.error('Error after CSV upload:', err);
+          toast({
+            title: "Error",
+            description: err.message || "Failed to create leads after upload",
+            variant: "destructive",
+          });
+        }
+      },
     onError: (error: any) => {
       toast({
         title: "Error",

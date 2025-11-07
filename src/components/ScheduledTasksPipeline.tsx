@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery,useQueryClien } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Search, Calendar, Filter } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -9,6 +9,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import OutreachCompletionForm from "./OutreachCompletionForm"; // ✅ new component we’ll create next
+// import { useCreateOutreachMutation } from "@/lib/hooks/mutations/outreach";
 
 
 interface ScheduledTasksPipelineProps {
@@ -31,6 +32,7 @@ export default function ScheduledTasksPipeline({ currentUser }: ScheduledTasksPi
   const [showMyTasks, setShowMyTasks] = useState(false);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const [selectedTask, setSelectedTask] = useState<ScheduledIntervention | null>(null);
+  
 
   // Fetch scheduled interventions
   const { data: scheduledTasks = [], isLoading } = useQuery<ScheduledIntervention[]>({
@@ -199,14 +201,14 @@ export default function ScheduledTasksPipeline({ currentUser }: ScheduledTasksPi
         <div className="text-center py-12">
           <Calendar className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
           <h3 className="text-lg font-semibold mb-2">No scheduled tasks</h3>
-              queryKey: ['interventions', 'scheduled'],
-<p className="text-muted-foreground">
+          <p className="text-muted-foreground">
             {searchTerm || filterType !== "all" || filterStatus !== "all"
               ? "No tasks match your current filters"
               : "You don't have any upcoming scheduled activities"}
           </p>
         </div>
       ) : (
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredTasks.map((task) => (
             <ScheduledTaskCard

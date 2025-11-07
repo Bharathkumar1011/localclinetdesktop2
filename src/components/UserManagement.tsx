@@ -47,6 +47,8 @@ import {
 } from "lucide-react";
 import type { User } from "@/lib/types";
 import InvitationManagement from "./InvitationManagement";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
 
 interface UserAnalytics {
   totalUsers: number;
@@ -118,35 +120,74 @@ export default function UserManagement({ currentUser }: UserManagementProps) {
   const canAccessUserManagement = ['partner', 'admin'].includes(currentUser.role);
 
   // Fetch user analytics
+  // const { data: analytics, isLoading: analyticsLoading } = useQuery<UserAnalytics>({
+  //   queryKey: ['/users/analytics'],
+  //   enabled: canAccessUserManagement,
+  //   queryFn: async ({ queryKey }) => {
+  //     const res = await fetch(queryKey.join("/") as string, {
+  //       credentials: "include",
+  //     });
+  //     if (!res.ok) {
+  //       throw new Error(`${res.status}: ${res.statusText}`);
+  //     }
+  //     return await res.json();
+  //   }
+  // });
+
   const { data: analytics, isLoading: analyticsLoading } = useQuery<UserAnalytics>({
-    queryKey: ['/users/analytics'],
+    queryKey: ['users-analytics'],
     enabled: canAccessUserManagement,
-    queryFn: async ({ queryKey }) => {
-      const res = await fetch(queryKey.join("/") as string, {
+    queryFn: async () => {
+      const res = await fetch(`${API_URL}/users/analytics`, {
         credentials: "include",
+        headers: { "Content-Type": "application/json" },
       });
+
       if (!res.ok) {
         throw new Error(`${res.status}: ${res.statusText}`);
       }
-      return await res.json();
-    }
+
+      const data = await res.json();
+      return data;
+    },
   });
+
+
+
 
   // Fetch all users
+  // const { data: users, isLoading: usersLoading, error: usersError } = useQuery<User[]>({
+  //   queryKey: ['/api/users'],
+  //   enabled: canAccessUserManagement,
+  //   queryFn: async ({ queryKey }) => {
+  //     const res = await fetch(queryKey.join("/") as string, {
+  //       credentials: "include",
+  //     });
+  //     if (!res.ok) {
+  //       throw new Error(`${res.status}: ${res.statusText}`);
+  //     }
+  //     return await res.json();
+  //   }
+  // });
+
   const { data: users, isLoading: usersLoading, error: usersError } = useQuery<User[]>({
-    queryKey: ['/api/users'],
+    queryKey: ['users'],
     enabled: canAccessUserManagement,
-    queryFn: async ({ queryKey }) => {
-      const res = await fetch(queryKey.join("/") as string, {
+    queryFn: async () => {
+      const res = await fetch(`${API_URL}/users`, {
         credentials: "include",
+        headers: { "Content-Type": "application/json" },
       });
+
       if (!res.ok) {
         throw new Error(`${res.status}: ${res.statusText}`);
       }
-      return await res.json();
-    }
-  });
 
+      // ✅ Return the parsed JSON
+      const data = await res.json();
+      return data;
+    },
+  });
 
 
   // Update user role mutation

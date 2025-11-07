@@ -1,11 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { Intervention, Lead, Company, Contact, User as UserType } from "@/lib/types";
 
-
-// ✅ Step 1: Define prop types
 interface OutreachCompletionFormProps {
   task: Intervention & {
     lead: Lead & {
@@ -17,24 +15,38 @@ interface OutreachCompletionFormProps {
   onClose: () => void;
 }
 
-
 export default function OutreachCompletionForm({ task, onClose }: OutreachCompletionFormProps) {
   const [notes, setNotes] = useState("");
   const [followUpDate, setFollowUpDate] = useState("");
   const [followUpTime, setFollowUpTime] = useState("");
 
+  // ✅ Load saved data from localStorage every time the popup opens
+  useEffect(() => {
+    const savedData = JSON.parse(localStorage.getItem("completedTasks") || "{}");
+    const savedTask = savedData[task.id];
+    if (savedTask) {
+      if (savedTask.notes) setNotes(savedTask.notes);
+      if (savedTask.followUpDate) setFollowUpDate(savedTask.followUpDate);
+      if (savedTask.followUpTime) setFollowUpTime(savedTask.followUpTime);
+    } else {
+      // fallback to data from the backend (if available)
+      if (task.notes) setNotes(task.notes);
+      if (task.followUpDate) setFollowUpDate(task.followUpDate);
+      if (task.followUpTime) setFollowUpTime(task.followUpTime);
+    }
+  }, [task.id, task.notes, task.followUpDate, task.followUpTime]);
+
+  // ✅ Save new/updated data
   const handleSave = () => {
-    // 🟢 later: call the same mutation as OutreachTracker to create outreach
-    console.log("Saving outreach completion", {
-      taskId: task.id,
-      leadId: task.lead.id,
-      activityType: task.type,
+    const existingTasks = JSON.parse(localStorage.getItem("completedTasks") || "{}");
+    existingTasks[task.id] = {
+      ...task,
       notes,
       followUpDate,
       followUpTime,
-    });
+    };
+    localStorage.setItem("completedTasks", JSON.stringify(existingTasks));
 
-    // after saving
     onClose();
   };
 
@@ -52,7 +64,7 @@ export default function OutreachCompletionForm({ task, onClose }: OutreachComple
         <Input value="Completed" disabled />
       </div>
 
-      {/* Notes */}
+      {/* Notes (pre-filled + editable) */}
       <div>
         <label className="block text-sm font-medium mb-1">Notes</label>
         <Textarea
@@ -62,7 +74,7 @@ export default function OutreachCompletionForm({ task, onClose }: OutreachComple
         />
       </div>
 
-      {/* Follow-up Date and Time */}
+      {/* Follow-up Date and Time (pre-filled + editable) */}
       <div className="flex gap-4">
         <div className="flex-1">
           <label className="block text-sm font-medium mb-1">Follow-up Date</label>
@@ -84,7 +96,9 @@ export default function OutreachCompletionForm({ task, onClose }: OutreachComple
 
       {/* Buttons */}
       <div className="flex justify-end gap-2 pt-4">
-        <Button variant="outline" onClick={onClose}>Cancel</Button>
+        <Button variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
         <Button onClick={handleSave}>Save Activity</Button>
       </div>
     </div>
