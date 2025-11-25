@@ -20,5 +20,17 @@ C:\work invest\clinet local test
 directory: 4 file: 12
 
 
-
-[2K[1G
+/*
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "http://localhost:5000/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+*/
