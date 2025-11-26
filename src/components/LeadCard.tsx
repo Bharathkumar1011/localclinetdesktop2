@@ -129,10 +129,10 @@ export default function LeadCard({
 
   const handleCompanyClick = () => {
     console.log(`Clicked on company: ${company.name}`);
-    if (contactCompleteness === 'red') {
-      console.log('Opening contact details form');
-      onEdit?.(lead.id);
-    }
+    // if (contactCompleteness === 'red') {
+    //   console.log('Opening contact details form');
+    //   onEdit?.(lead.id);
+    // }
     setIsExpanded(!isExpanded);
   };
 
