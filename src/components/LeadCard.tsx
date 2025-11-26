@@ -13,6 +13,7 @@ import {
   XCircle
 } from "lucide-react";
 import { useState } from "react";
+import LeadDetailsModal from "@/components/LeadDetailsModal";
 import { RejectLeadDialog } from "./RejectLeadDialog";
 import type { Lead, Company, Contact, User as UserType } from "@/lib/types";
 
@@ -63,7 +64,9 @@ export default function LeadCard({
 }: LeadCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
+  const [showLeadDetails, setShowLeadDetails] = useState(false);
   console.log("currentUserName", currentUser.firstName);
+
 
   // Derive contact completeness for color coding
   // Red: No contact details, Amber: Partial details, Green: Open (complete details)
@@ -575,6 +578,17 @@ export default function LeadCard({
                   <Edit className="h-3 w-3 mr-1" />
                   {contact?.name ? 'Edit Contacts' : 'Add Contact'}
                 </Button>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowLeadDetails(true)}
+                    className="h-7 text-xs"
+                  >
+                    <ExternalLink className="h-3 w-3 mr-1" />
+                    View Lead
+                  </Button>
+
               </div>
               
               <div className="space-y-3">
@@ -654,6 +668,13 @@ export default function LeadCard({
         </CardContent>
       )}
     </Card>
+    <LeadDetailsModal
+      open={showLeadDetails}
+      onClose={() => setShowLeadDetails(false)}
+      company={company}
+      lead={lead}
+      contact={contact}
+    />
 
     {/* Reject Lead Dialog */}
     <RejectLeadDialog
